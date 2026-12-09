@@ -1,0 +1,284 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Semantic Bubble Lab</title><style>
+:root{color-scheme:dark;--bg:#101724;--panel:#172234;--line:#2c3b50;--fg:#e9edf7;--muted:#9ba9c0;--accent:#94b8f5;--soft:#20334f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:28px}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h3{font-size:18px}button,input,select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px}button{cursor:pointer}button:hover,button:focus-visible{border-color:var(--accent)}button:disabled{cursor:default}input,select{width:100%;min-width:0}button.active{background:var(--soft);border-color:#5273a3;color:var(--accent)}.eyebrow{font-size:11px;letter-spacing:1.6px;color:var(--accent);font-weight:700}.muted{color:var(--muted);font-size:13px}.top,.row{display:flex;align-items:center;gap:12px}.top{justify-content:space-between;margin-bottom:20px;flex-wrap:wrap}.counts{display:flex;gap:8px;flex-wrap:wrap}.count{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:8px 14px;text-align:center}.count b{display:block;color:var(--accent);font-size:23px}.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}.tabs button{flex:1}.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:15px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}.filters,.related{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.filters button,.related button{font-size:12px;padding:6px 10px}.related button{border-radius:20px}.bubbles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px;justify-items:center;max-height:510px;overflow:auto;padding:10px 4px}.bubble{width:76px;height:76px;border-radius:50%;font-weight:650;font-size:13px;padding:4px;line-height:1.2;overflow-wrap:anywhere;border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg))}.bubble.selected{outline:2px solid var(--c);outline-offset:3px;background:color-mix(in srgb,var(--c) 30%,var(--bg))}.bubble.learned:after{content:' ✓';color:#93ddb2}.hero{width:110px;height:110px;border:1px solid var(--c);border-radius:50%;display:grid;place-items:center;margin:20px auto 28px;font-size:24px;font-weight:700;background:radial-gradient(circle,color-mix(in srgb,var(--c) 28%,var(--panel)),var(--panel));box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 7%,transparent),0 0 0 16px color-mix(in srgb,var(--c) 3%,transparent)}.tag{font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:16px 0 5px}.core{font-size:19px;font-weight:550}.example,.feedback{background:var(--bg);border-radius:9px;padding:12px;margin:8px 0}.example b{color:var(--accent)}.full{width:100%;margin-top:14px}.primary{background:#a6c4f4;color:#14243d;font-weight:700;border-color:#a6c4f4}.pair{display:flex;align-items:center;justify-content:center;gap:6px;margin:24px 0;flex-wrap:wrap}.orb{width:85px;height:85px;display:grid;place-items:center;border-radius:50%;border:1px solid #82a8dc;background:#203956;font-size:21px;font-weight:700}.orb.particle{margin-left:-14px;background:#473823;border-color:#e2b879}.fusion{border:1px solid #88bbab;background:#203d39;border-radius:40px;padding:17px;font-size:19px;font-weight:700}.row>*{flex:1;min-width:0}.quiz{max-width:650px;margin:auto}.progress{height:6px;background:var(--bg);border-radius:6px;margin:16px 0;overflow:hidden}.progress div{height:100%;background:var(--accent)}.question{font-size:24px;font-weight:600;margin:15px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.answers button{text-align:left;padding:14px;background:var(--bg)}.answers .correct{border-color:#7dc9a3;background:#1f3b35}.answers .incorrect{border-color:#db8f91;background:#402b35}.feedback{border-left:3px solid var(--accent)}.good{border-color:#7dc9a3}.bad{border-color:#db8f91}footer{margin-top:16px;color:var(--muted);font-size:12px}@media(max-width:700px){main{padding:12px}.layout{grid-template-columns:1fr}.bubbles{max-height:300px}.tabs button{padding:8px 3px;font-size:13px}.orb{width:65px;height:65px;font-size:17px}.fusion{font-size:16px}}
+</style></head><body><main id="app"></main><script>
+(()=>{'use strict';const groups=['Действия','Движение','Мышление','Намерения','Общение','Восприятие','Процессы','Частицы','Логика','Степень','Грамматика'];const colors=['#8eb6f5','#7fd0bf','#bc9fe8','#e5b675','#88bcdc','#e4a0b8','#9abf91','#e5bd80','#9ba5ec','#c4a4cd','#a1b0c1'];
+const raw=[`Be|Существовать или находиться в состоянии|Be yourself.|Будь собой.
+Have|Обладать или испытывать|I have time.|У меня есть время.
+Do|Выполнять действие|Do your best.|Сделай всё, что можешь.
+Make|Создавать результат или вызывать изменение|Make it happen.|Сделай так, чтобы это произошло.
+Get|Получать что-либо или достигать нового состояния|Things get better.|Всё становится лучше.
+Take|Брать, принимать или присваивать|Take a risk.|Пойди на риск.
+Give|Передавать или предоставлять|Give me a chance.|Дай мне шанс.
+Put|Помещать объект в положение или состояние|Put it aside.|Отложи это.
+Keep|Сохранять объект, состояние или процесс|Keep calm.|Сохраняй спокойствие.
+Let|Позволять действию происходить|Let it go.|Отпусти это.
+Set|Устанавливать положение, параметры или условия|Set a goal.|Поставь цель.
+Hold|Удерживать объект или состояние|Hold my hand.|Держи меня за руку.`,`Go|Движение или развитие процесса|Go on.|Продолжай.
+Come|Движение к точке отсчёта|Come closer.|Подойди ближе.
+Move|Менять положение или продвигаться|Move on.|Двигайся дальше.
+Bring|Перемещать что-либо к целевой точке|Bring it here.|Принеси это сюда.
+Leave|Покидать место или оставлять объект|Leave it alone.|Оставь это в покое.
+Stay|Оставаться в месте или состоянии|Stay strong.|Оставайся сильным.
+Reach|Достигать определённой точки|Reach your goal.|Достигни своей цели.
+Turn|Менять направление или состояние|Turn it around.|Измени ход событий.
+Pass|Проходить, передавать или преодолевать|Pass the test.|Сдать экзамен.
+Follow|Двигаться вслед за ориентиром|Follow the rules.|Следуй правилам.
+Carry|Нести что-либо или поддерживать процесс|Carry on.|Продолжай.
+Run|Двигаться бегом или обеспечивать функционирование|Run a business.|Управлять бизнесом.`,`Know|Располагать знанием|I know the answer.|Я знаю ответ.
+Think|Формировать мысли или мнения|Think about it.|Подумай об этом.
+Understand|Улавливать смысл и связи|I understand you.|Я тебя понимаю.
+Mean|Выражать смысл, значимость или намерение|I didn't mean to hurt you.|Я не намеревался причинять тебе боль.
+Wonder|Испытывать внутренний вопрос относительно неизвестного|I wonder why.|Интересно, почему.
+Believe|Принимать нечто за истинное или верить в него|Believe in yourself.|Верь в себя.
+Doubt|Не иметь полной уверенности|I doubt it.|Я в этом сомневаюсь.
+Expect|Предполагать определённое развитие событий|I expect a reply.|Я ожидаю ответа.
+Realize|Приходить к осознанию|I realize my mistake.|Я осознаю свою ошибку.
+Remember|Сохранять или восстанавливать информацию в памяти|Remember to call.|Не забудь позвонить.
+Consider|Подвергать осмысленной оценке|Consider another option.|Рассмотри другой вариант.
+Assume|Принимать нечто за исходное допущение|Let's assume it's true.|Допустим, это правда.`,`Want|Испытывать желание|I want to leave.|Я хочу уйти.
+Need|Испытывать необходимость|I need more time.|Мне нужно больше времени.
+Hope|Желать возможного, но неопределённого исхода|I hope it works.|Надеюсь, это сработает.
+Wish|Выражать желание, пожелание или воображаемую альтернативу|I wish I knew.|Хотел бы я знать.
+Try|Предпринимать попытку|Try again.|Попробуй снова.
+Decide|Принимать решение|I decided to stay.|Я решил остаться.
+Choose|Выбирать из альтернатив|Choose your own path.|Выбери свой путь.
+Plan|Организовывать предполагаемые действия|Plan ahead.|Планируй заранее.
+Can|Способность, возможность или разрешение|I can help.|Я могу помочь.
+Must|Необходимость или сильный логический вывод|It must be true.|Должно быть, это правда.
+Should|Рекомендация, ожидаемость или должное|You should rest.|Тебе следует отдохнуть.
+Will|Будущее, готовность или намерение|I will help you.|Я тебе помогу.`,`Say|Выражать содержание словами|Say what you mean.|Говори то, что имеешь в виду.
+Tell|Передавать информацию адресату|Tell me the truth.|Скажи мне правду.
+Ask|Запрашивать информацию или действие|Ask for help.|Попроси помощи.
+Talk|Участвовать в речевом взаимодействии|Let's talk about it.|Давай поговорим об этом.
+Speak|Производить речь или выражать позицию|Speak up.|Выскажись.
+Show|Делать что-либо доступным восприятию|Show me how.|Покажи мне как.
+Hear|Воспринимать звук или получать сведения|I can hear you.|Я тебя слышу.
+Listen|Направлять внимание на звук или речь|Listen to me.|Послушай меня.
+Call|Обращаться, называть или связываться|Call me later.|Позвони мне позже.
+Help|Способствовать достижению результата|Help me out.|Выручи меня.
+Meet|Встречаться или достигать соответствия|Meet expectations.|Оправдывать ожидания.
+Agree|Совпадать в позиции или принимать условия|I agree with you.|Я согласен с тобой.`,`Feel|Испытывать физическое или эмоциональное ощущение|I feel alive.|Я чувствую себя живым.
+See|Воспринимать визуально или понимать|I see your point.|Я понимаю твою точку зрения.
+Look|Направлять взгляд или создавать впечатление|You look tired.|Ты выглядишь уставшим.
+Seem|Производить определённое впечатление|It seems right.|Это кажется правильным.
+Find|Обнаруживать или приходить к оценке|Find a way.|Найди способ.
+Notice|Выделять что-либо из поля внимания|I noticed a change.|Я заметил изменение.
+Watch|Наблюдать за объектом или процессом|Watch what happens.|Смотри, что произойдёт.
+Sense|Улавливать ощущение или признак|I sense a problem.|Я чувствую, что есть проблема.
+Care|Придавать чему-либо личную значимость или заботиться|I care about you.|Ты мне небезразличен.
+Like|Испытывать положительное отношение; также обозначать подобие|I like it.|Мне это нравится.
+Love|Испытывать сильную привязанность или удовольствие|I love my life.|Я люблю свою жизнь.
+Matter|Иметь значение|It matters to me.|Это имеет для меня значение.`,`Start|Инициировать процесс|Start over.|Начни заново.
+Stop|Прекращать или прерывать процесс|Stop worrying.|Перестань тревожиться.
+Finish|Доводить процесс до завершения|Finish the work.|Закончи работу.
+Continue|Поддерживать развитие процесса|Continue working.|Продолжай работать.
+Happen|Происходить как событие|What happened?|Что произошло?
+Change|Переходить к другому состоянию или изменять его|Change your mind.|Передумать.
+Grow|Увеличиваться или постепенно развиваться|Grow stronger.|Становиться сильнее.
+Become|Приобретать новое состояние или идентичность|Become independent.|Стать самостоятельным.
+Work|Функционировать или прикладывать усилия|It works.|Это работает.
+Use|Применять ресурс для цели|Use your time wisely.|Используй время разумно.
+Lose|Утрачивать объект, состояние или преимущество|Lose control.|Потерять контроль.
+Break|Нарушать целостность, непрерывность или правило|Break a promise.|Нарушить обещание.`,`Up|Вверх, увеличение, иногда завершённость|Speed up.|Ускорься.
+Down|Вниз, уменьшение или ослабление|Calm down.|Успокойся.
+In|Внутри некоторой области|Let me in.|Впусти меня.
+Out|За пределы или во внешнюю область|Find out.|Выяснить.
+On|Контакт, активность или продолжение|Go on.|Продолжай.
+Off|Отделение, прекращение контакта или отключение|Turn it off.|Выключи это.
+Over|Поверх, через границу или повторно|Start over.|Начать заново.
+Through|Прохождение сквозь пространство или процесс|Go through it.|Пройти через это.
+Back|Возвращение к исходной точке|Come back.|Вернись.
+Away|Удаление от исходной точки|Fade away.|Постепенно угаснуть.
+Around|Вокруг или в разных направлениях|Look around.|Оглянись.
+Across|Пересечение пространства или передача через него|Get the idea across.|Донести мысль.`,`If|Условие или косвенный вопрос о возможности|I wonder if it's true.|Интересно, правда ли это.
+Because|Причинная связь|I left because I was tired.|Я ушёл, потому что устал.
+So|Следствие или степень выраженности|So let's go.|Так что пойдём.
+But|Контраст или ограничение предыдущей мысли|It's hard, but possible.|Это трудно, но возможно.
+Although|Признание обстоятельства, не отменяющего основной факт|Although it's hard, I'll try.|Хотя это трудно, я попробую.
+Even|Выделение неожиданного или крайнего случая|Even you know that.|Даже ты это знаешь.
+Still|Сохранение состояния к рассматриваемому моменту|I still care.|Мне всё ещё не всё равно.
+Yet|Пока не достигнутый результат или контраст|Not yet.|Пока нет.
+While|Одновременность или сопоставление|Live while you're alive.|Живи, пока жив.
+As|Соответствие, роль, способ, причина или одновременность|Do as you please.|Поступай как хочешь.
+Than|Введение объекта сравнения|Better than before.|Лучше, чем раньше.
+Whether|Неопределённость между альтернативами|I don't know whether to go.|Я не знаю, стоит ли идти.`,`Just|Ограничение, точность или непосредственная близость|I just want to help.|Я просто хочу помочь.
+Only|Исключение остальных альтернатив|Only you know.|Только ты знаешь.
+Enough|Достижение необходимого порога|Good enough.|Достаточно хорошо.
+Too|Превышение подходящего порога; также добавление|Too late.|Слишком поздно.
+Rather|Предпочтение, корректировка или степень|I'd rather stay.|Я предпочёл бы остаться.
+Quite|Определённая или полная степень|Quite different.|Довольно сильно отличается.
+Almost|Приближение к границе без её достижения|Almost done.|Почти готово.
+Hardly|Приближение к отсутствию действия или способности|I can hardly stand.|Я едва стою на ногах.
+Already|Достижение состояния к данному моменту|I already know.|Я уже знаю.
+Really|Подчёркивание действительности или усиление|I really mean it.|Я действительно говорю серьёзно.
+Actually|Уточнение реальности, часто вопреки ожиданиям|Actually, I agree.|На самом деле я согласен.
+Much|Значительная величина или степень|Much better.|Гораздо лучше.`,`To|Направление к цели или адресату; маркер инфинитива|Talk to me.|Поговори со мной.
+From|Исходная точка или источник|Where are you from?|Откуда ты?
+For|Назначение, получатель, причина или длительность|This is for you.|Это для тебя.
+With|Совместность, инструмент или обстоятельство|Come with me.|Пойдём со мной.
+Without|Отсутствие сопровождающего элемента|Without a doubt.|Без сомнения.
+Of|Отношение между сущностями|A piece of advice.|Один совет.
+By|Способ, исполнитель, близость или предельный срок|By tomorrow.|К завтрашнему дню.
+At|Точка пространства, времени или внимания|Look at me.|Посмотри на меня.
+About|Тема или приблизительность|Think about it.|Подумай об этом.
+Between|Отношение между различимыми элементами|Between us.|Между нами.
+Under|Нижнее положение или подчинённость условиям|Under pressure.|Под давлением.
+Within|Внутри заданных границ|Within reason.|В разумных пределах.
+Would|Гипотетичность, вежливость или будущее из прошлого|I would help.|Я бы помог.
+Could|Возможность, потенциальная или прошлая способность|It could work.|Это могло бы сработать.
+May|Возможность или разрешение|It may happen.|Это может произойти.
+Might|Предполагаемая возможность|I might be wrong.|Возможно, я ошибаюсь.`];
+const words=raw.flatMap((s,g)=>s.split('\n').map(l=>{const [w,core,ex,ru]=l.split('|');return {w,core,ex,ru,g}}));
+`Belong|Иметь своё место или быть частью системы|I belong here.|Здесь моё место.|5
+Save|Спасать, сохранять или предотвращать нежелательную потерю|Save time.|Сэкономить время.|6
+Own|Принадлежность себе; владение или принятие ответственности|On my own.|Самостоятельно.|5
+Reason|Основание, причина или способность рационально мыслить|Listen to reason.|Прислушайся к разуму.|2
+Please|Доставлять удовольствие или удовлетворять желание|Do as you please.|Поступай как хочешь.|3
+Face|Лицо, передняя сторона или встреча с чем-либо лицом к лицу|Face the truth.|Посмотри правде в глаза.|5
+Faith|Вера или доверие, не обязательно основанные на полной доказанности|Have faith in yourself.|Верь в себя.|2
+Rest|Отдых, покой или оставшаяся часть — разные значения|Get some rest.|Отдохни.|6`.split('\n').forEach(l=>{let [w,core,ex,ru,g]=l.split('|');words.push({w,core,ex,ru,g:+g})});
+const lookup=Object.fromEntries(words.map(w=>[w.w.toLowerCase(),w]));const contrasts={get:'Get — обрести или достичь; have — уже обладать; take — взять; become — приобрести новое состояние.',make:'Make — создать результат; do — выполнять деятельность. Make a decision, но do your homework.',do:'Do — выполнение действия; make — акцент на создании результата. Устойчивые сочетания нужно проверять отдельно.',keep:'Keep — поддерживать или сохранять; hold — удерживать; stay — оставаться самому. Keep the door open / stay calm.',wonder:'Интеллектуальный зуд. Не требует обязательного ответа. I was wondering if… может быть вежливой просьбой.',mean:'Mean to — иметь интент. Mean something — обозначать смысл. You mean a lot to me — иметь значимость.',care:'Care — личная значимость или забота. Know — знание; matter — объективная или субъективная значимость.',hope:'Hope — желание возможного исхода; expect — ожидание; wish — пожелание или воображаемая альтернатива.',wish:'Wish не всегда обозначает невозможное: I wish you luck — обычное пожелание.',expect:'Expect не подразумевает, что исход желателен. I expect bad news — я ожидаю плохих новостей.',think:'Think — мысль или мнение; know — знание; believe — убеждение; wonder — открытый внутренний вопрос.',assume:'Assume that — принять допущение. Assume responsibility — взять на себя ответственность: отдельное употребление.',want:'Want — желание; need — необходимость; mean to — интент; try — попытка.',need:'Need обозначает необходимость, а не просто интенсивное желание.',say:'Say — содержание речи; tell — обычно передача адресату. Say something to me / tell me something.',tell:'Tell me the truth, но say hello to me. Tell также может означать распознавать: I can tell.',see:'See — воспринять; look — направить взгляд; watch — наблюдать во времени.',hear:'Hear — звук достиг восприятия; listen — направить на него внимание.',seem:'Seem — впечатление, не утверждение факта. I can’t seem to… — никак не получается.',go:'Go — движение или ход процесса; come — движение к точке отсчёта.',come:'Come — приближение к точке отсчёта; go — движение в другом направлении или общий процесс.',stay:'Stay — сохранять собственное положение или состояние; keep — сохранять себя, объект или процесс.',grow:'Grow confident — постепенно становиться уверенным; get angry — перейти в состояние; become independent — обрести качество.',still:'Still — состояние продолжается; yet — событие ещё не произошло или ожидается; already — уже произошло.',yet:'Not yet — пока нет; and yet — и всё же.',hardly:'Hardly — почти не. I work hard — я усердно работаю; I hardly work — я почти не работаю.',too:'Too tired — чрезмерно устал; me too — я тоже.',almost:'Almost — близко к порогу, но не достиг. Almost finished — почти закончил. Hardly started — едва начал.',enough:'Enough — порог достаточности. Good enough, enough time.',just:'Just может ограничивать (just a minute), уточнять (just right) или обозначать недавность (just arrived).',would:'Would не всегда означает «бы»: I knew he would come — я знал, что он придёт.',out:'Образ выхода помогает с let out, take out. Но find out и work out — устойчивые значения.',up:'Up может обозначать рост, завершение или другое идиоматическое значение: speed up, use up, give up.',belong:'Belong to — принадлежность; belong in — подходящее место; belong here — быть на своём месте.'};
+const comboRaw=`get up|Встать|Достичь вертикального положения.|I get up at seven.
+get down|Спуститься; пригнуться|Достичь более низкого положения.|Get down from there.
+get in|Войти, попасть внутрь|Достичь внутренней области.|How did you get in?
+get out|Выйти, выбраться|Оказаться за пределами области.|We need to get out.
+get on|Сесть в транспорт; ладить (with)|Попасть на борт; второй смысл устойчивый.|Get on the bus.
+get off|Сойти с транспорта|Покинуть транспорт.|Get off at the next stop.
+get back|Вернуться|Снова достичь исходной точки.|When will you get back?
+get away|Уйти, сбежать|Достичь удаления или освобождения.|I need to get away.
+get over|Пережить, преодолеть|Пройти за пределы препятствия; часто эмоционального.|I'm trying to get over it.
+get through|Справиться, пройти через|Достичь конца трудного процесса.|We'll get through this.
+get across|Донести мысль|Передать смысл через коммуникативный барьер.|Get your point across.
+get around|Передвигаться; обходить ограничение|Движение по области или обход препятствия.|We found a way to get around the problem.
+take up|Начать заниматься; занимать место|Принять новую деятельность или занять ресурс.|She took up painting.
+take down|Снять, демонтировать|Удалить с занимаемого положения.|Take down the old sign.
+take in|Усвоить, воспринять|Принять информацию внутрь своего понимания.|It was a lot to take in.
+take out|Вынести, извлечь|Переместить объект наружу.|Take out the trash.
+take on|Взять на себя|Принять задачу, роль или ответственность.|Take on more work.
+take off|Снять; взлететь|Отделить или отделиться от поверхности.|Take off your coat.
+take back|Вернуть; взять слова обратно|Вернуть объект или отозвать сказанное.|I take back what I said.
+take away|Забрать, отнять|Удалить объект из распоряжения.|Don't take away my freedom.
+take over|Перенять управление|Получить контроль, ранее принадлежавший другому.|She took over the company.
+give up|Сдаться, отказаться|Устойчивое значение: прекратить попытки или отказаться.|Don't give up.
+give in|Уступить|Устойчивое значение: перестать сопротивляться давлению.|He finally gave in.
+give out|Раздавать; иссякнуть|Два разных значения устойчивой комбинации.|Give out the tickets.
+give off|Выделять|Испускать свет, тепло или запах.|The lamp gives off heat.
+give back|Вернуть|Передать обратно полученное.|Give it back.
+give away|Отдать бесплатно; выдать секрет|Передать объект или раскрыть информацию.|Don't give away the answer.
+keep up|Поддерживать темп|Сохранять соответствующий уровень.|Keep up the good work.
+keep down|Сдерживать|Не позволять уровню увеличиваться.|Keep costs down.
+keep in|Удерживать внутри|Не позволять покинуть некоторую область.|Keep the cat in.
+keep out|Не впускать|Сохранять объект за пределами области.|Keep strangers out.
+keep on|Продолжать|Поддерживать течение действия.|Keep on trying.
+keep off|Не вступать в контакт|Держаться подальше от поверхности или объекта.|Keep off the grass.
+keep back|Удерживать, не раскрывать|Не позволять чему-либо продвинуться или стать доступным.|He kept back some details.
+keep away|Держаться подальше|Сохранять дистанцию.|Keep away from the fire.
+put up|Установить, разместить|Поместить объект в нужное положение.|Put up a sign.
+put down|Положить, опустить; унижать|Первый смысл пространственный; второй идиоматический.|Put down your phone.
+put in|Вставить, вложить|Поместить внутрь или вложить ресурс.|Put in more effort.
+put out|Потушить|Прекратить горение. Устойчивое значение.|Put out the fire.
+put on|Надеть|Поместить предмет одежды на себя.|Put on your coat.
+put off|Отложить|Устойчивое значение: перенести действие на потом.|Don't put it off.
+put back|Положить обратно|Вернуть объект в прежнее положение.|Put the book back.
+put away|Убрать на место|Поместить объект в место хранения.|Put away your things.
+go up|Подниматься, расти|Движение к более высокому уровню.|Prices go up.
+go down|Снижаться|Движение к более низкому уровню.|Sales went down.
+go in|Войти|Переместиться внутрь.|Let's go in.
+go out|Выйти; погаснуть|Покинуть область; также прекратить гореть.|Let's go out tonight.
+go on|Продолжать|Продвигаться дальше в процессе.|Please go on.
+go off|Сработать; испортиться|Устойчивые значения; зависят от субъекта.|The alarm went off.
+go back|Вернуться|Двигаться к исходной точке.|Let's go back.
+go away|Уйти|Удалиться от исходной точки.|The pain will go away.
+go through|Пройти через, пережить|Пройти сквозь пространство или процесс.|She's going through a hard time.
+go over|Просмотреть, повторить|Пройтись по материалу или плану.|Let's go over the details.
+go around|Обойти; циркулировать|Двигаться вокруг или распространяться.|There's a rumor going around.
+come in|Войти|Приблизиться к внутренней области.|Come in, please.
+come out|Выйти; стать известным|Появиться за пределами области.|The truth came out.
+come back|Вернуться|Вернуться к точке отсчёта.|Come back soon.
+come across|Случайно встретить, наткнуться|Устойчивое значение случайной встречи.|I came across an old photo.
+come through|Справиться; выполнить обещанное|Успешно пройти через трудность.|You really came through for us.
+come up|Возникнуть; приблизиться|Появиться в поле событий или внимания.|Something came up.
+turn up|Появиться; увеличить уровень|Приход или повышение интенсивности.|He turned up late.
+turn down|Отказать; уменьшить уровень|Снизить интенсивность или отклонить предложение.|She turned down the offer.
+turn on|Включить|Привести устройство в активное состояние.|Turn on the light.
+turn off|Выключить|Прекратить активность устройства.|Turn off the light.
+turn around|Развернуться; изменить ход событий|Изменить направление движения или развития.|We turned the business around.
+move on|Двигаться дальше|Перейти к следующему этапу.|It's time to move on.
+carry on|Продолжать|Сохранять действие, несмотря на обстоятельства.|Carry on working.
+carry out|Выполнить|Реализовать запланированное действие.|Carry out the plan.
+find out|Выяснить|Устойчивое значение: получить ранее неизвестную информацию.|Let's find out why.
+work out|Разобраться; получиться; тренироваться|Несколько устойчивых значений, не универсальная формула.|We'll work it out.
+break down|Сломаться; разложить на части|Нарушение функционирования или разделение на компоненты.|The car broke down.
+break up|Расстаться; распасться|Разделение ранее единого целого.|They broke up last year.
+break through|Прорваться|Преодолеть барьер.|They broke through the barrier.
+back down|Отступить от позиции|Отказаться от требования под давлением.|I won't back down.
+back off|Отойти, ослабить давление|Прекратить приближение или давление.|Back off!
+let in|Впустить|Позволить перемещение внутрь.|Let me in.
+let out|Выпустить|Позволить выйти наружу.|Let the dog out.
+let down|Подвести|Устойчивое значение: не оправдать ожидания.|I won't let you down.
+hold on|Подождать; удерживаться|Сохранить контакт или положение.|Hold on a minute.
+hold back|Сдерживать|Не позволять чему-либо продвинуться.|Don't hold back your feelings.
+look up|Посмотреть вверх; найти информацию|Два разных употребления.|Look up the word.
+look out|Берегись|Устойчивое предупреждение об опасности.|Look out!
+look around|Оглядеться|Направить взгляд в разные стороны.|Look around the room.
+speak up|Говорить громче; высказаться|Усилить голос или заявить позицию.|Don't be afraid to speak up.
+show up|Появиться|Устойчивое значение: прийти, прибыть.|He didn't show up.
+set up|Организовать, установить|Привести систему в готовое состояние.|Set up a meeting.
+run out|Иссякнуть; выбежать|Для ресурса — исчерпаться. Run out of — остаться без.|We're running out of time.
+stay up|Не ложиться спать|Сохранять состояние бодрствования.|I stayed up late.
+start over|Начать заново|Повторно начать процесс.|Let's start over.
+pass out|Потерять сознание; раздавать|Два идиоматических значения.|He passed out.
+reach out|Связаться; протянуть руку|Направить действие вовне к другому человеку.|Reach out if you need help.`;
+const idiomRaw=`make no mistake|Не сомневайся, не заблуждайся|Категорически подчёркиваю серьёзность утверждения.|Make no mistake: this will be difficult.
+saving grace|То, что спасает общую картину|Положительный фактор компенсирует недостатки ситуации.|The view was its only saving grace.
+stand your ground|Стоять на своём|Удерживать позицию вопреки давлению.|She stood her ground.
+on your own|Самостоятельно, сам по себе|Действовать без чужой поддержки.|I did it on my own.
+go astray|Сбиться с пути|Отклониться от ожидаемого направления.|Our plans went astray.
+let go|Отпустить|Перестать удерживать объект, чувство или человека.|It's time to let go.
+belong here|Здесь моё место|Быть органичной частью среды.|I feel like I belong here.
+take a risk|Пойти на риск|Принять возможность нежелательных последствий.|We have to take a risk.
+can't seem to|Никак не получается|Субъективное ощущение невозможности выполнить действие.|I can't seem to sleep.
+put up a fight|Оказать сопротивление|Не сдаваться без борьбы.|They put up a fight.
+fade away|Постепенно угаснуть|Постепенная потеря интенсивности.|The sound faded away.
+after all is said and done|В конечном счёте|Рассмотреть итог после завершения обсуждений и действий.|After all is said and done, we made progress.
+make your own breaks|Самостоятельно создавать возможности|Действиями повышать вероятность благоприятного шанса.|You have to make your own breaks.
+be true to yourself|Быть верным себе|Действовать в соответствии со своими ценностями.|Stay true to yourself.
+it's anybody's guess|Можно только гадать|Никто не располагает определённым ответом.|What happens next is anybody's guess.
+do as you please|Поступай как хочешь|Собственное желание определяет выбор действия.|You're free to do as you please.`;
+const parse=s=>Object.fromEntries(s.split('\n').map(l=>{let [k,t,m,e]=l.split('|');return [k,{t,m,e}]}));const combos=parse(comboRaw),idioms=parse(idiomRaw),all={...combos,...idioms};
+const questions=[
+['I ___ why he left so early.','Внутренний вопрос, не обязательно требующий ответа.','wonder','expect','know','assume','Wonder озвучивает неизвестное, вызвавшее интерес.'],
+["I didn't ___ to hurt you.",'Результат есть, но такого интента не было.','mean','hope','need','seem','Mean to обозначает намерение, а не фактический результат.'],
+['I ___ the project will succeed.','Желаемый, но не гарантированный исход.','hope','know','expect','realize','Hope объединяет желание и неопределённость.'],
+['I ___ sales to fall next month.','Прогноз, даже если исход нежелателен.','expect','hope','wish','wonder','Expect не требует, чтобы результат был желательным.'],
+['___ the door open, please.','Поддерживать уже существующее состояние двери.','keep','get','be','take','Keep + объект + прилагательное: сохранять объект в данном состоянии.'],
+['I can ___ hear you.','Звук почти не достигает восприятия.','hardly','really','already','enough','Hardly — едва, почти не.'],
+['This file ___ in this folder.','Это подходящее место для файла.','belongs','remains','expects','means','Belong in — находиться в предназначенном или подходящем месте.'],
+['I ___ about you.','Ты имеешь для меня личную эмоциональную значимость.','care','assume','notice','belong','Care about — быть небезразличным.'],
+['If you refuse, we will leave. ___!','Категорически подчёркиваю, что это не блеф.','make no mistake',"don't worry",'take care','never mind','Make no mistake исключает недооценку серьёзности утверждения.'],
+['The film was awful, but its music was its only ___.','Единственное достоинство, спасающее общую картину.','saving grace','master plan','lucky break','sense of belonging','Saving grace — компенсирующее положительное качество.'],
+['I need to ___ after the breakup.','Перейти к следующему этапу жизни, оставив прошлое.','move on','go back','keep out','take over','Move on обозначает переход дальше, а не простое продолжение.'],
+["They won't persuade me. I won't ___.,".replace('.,','.'),'Не откажусь от позиции под давлением.','back down','give away','come across','put on','Back down — уступить, отступить от позиции.'],
+['We are running ___ of time.','Ресурс подходит к исчерпанию.','out','up','over','back','Run out of — остаться без ресурса.'],
+['Please ___ the lights off.','Привести устройство в неактивное состояние.','turn','get','give','come','Turn off — выключить.'],
+['I ___ love you.','Чувство сохраняется, несмотря на время.','still','yet','almost','hardly','Still указывает, что состояние продолжается.'],
+["I haven't finished ___.,".replace('.,','.'),'Ожидаемое завершение пока не произошло.','yet','still','even','already','Yet в отрицательной конструкции — пока ещё нет.'],
+['It was ___ expensive to buy.','Цена превышала допустимый порог.','too','enough','only','already','Too + adjective + to: степень препятствует действию.'],
+['We need to ___ a decision.','Создать результат процесса выбора.','make','do','go','keep','Make a decision — устойчивое сочетание.'],
+['I ___ my homework every evening.','Выполнять деятельность, а не создавать объект.','do','make','take','get','Do homework — устойчивое сочетание.'],
+['___ me the truth.','Передать информацию конкретному адресату.','tell','say','talk','speak','Tell somebody something; say something to somebody.'],
+['I can ___ you, but I am not paying attention.','Звук достигает восприятия без осознанного внимания.','hear','listen','watch','notice','Hear — воспринимать звук; listen — направлять внимание.'],
+['She turned ___ the job offer.','Отклонить предложение.','down','on','in','over','Turn down an offer — отказаться от предложения.'],
+["I can't ___ to find my keys.",'У меня почему-то никак не получается.','seem','mean','want','know','Can’t seem to — никак не получается.'],
+['I ___ to stay home rather than go out.','Принять решение из нескольких альтернатив.','decided','happened','wondered','noticed','Decide to — принять решение совершить действие.']];
+const root=document.querySelector('#app');let tab='library',group=0,search='',selected='Get',learned=new Set(),base='get',part='away',typed='',checked=null,qmode='context',qi=0,score=0,choice=null,quiz=[],completed=false;
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);const norm=s=>s.toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ');const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startQuiz(){qi=0;score=0;choice=null;completed=false;quiz=qmode==='context'?shuffle(questions).map(q=>({question:q[0],hint:q[1],correct:q[2],options:shuffle(q.slice(2,6)),explain:q[6]})):shuffle(words).slice(0,24).map(w=>({question:w.core,hint:'Какой смысловой пузырь описывает эту концепцию?',correct:w.w,options:shuffle([w.w,...shuffle(words.filter(x=>x.g===w.g&&x.w!==w.w)).slice(0,3).map(x=>x.w)]),explain:w.ex+' — '+w.ru}));}
+function render(){root.innerHTML=`<div class="top"><div><div class="eyebrow">ENGLISH · SEMANTIC SYSTEM</div><h1>Semantic Bubble Lab</h1><p class="muted">Собирай смыслы, а не переводы.</p></div><div class="counts"><div class="count"><b>${words.length}</b><span class="muted">пузырей</span></div><div class="count"><b>${Object.keys(all).length}</b><span class="muted">сочетаний</span></div><div class="count"><b>${learned.size}</b><span class="muted">изучено</span></div></div></div><div class="tabs">${[['library','◉ Библиотека'],['builder','⊕ Конструктор'],['quiz','✓ Проверка']].map(([k,t])=>`<button data-tab="${k}" class="${tab===k?'active':''}">${t}</button>`).join('')}</div><div id="content"></div><footer>Автономная учебная модель · прогресс текущей сессии · значения не исчерпывающие.</footer>`;if(tab==='library')renderLibrary();if(tab==='builder')renderBuilder();if(tab==='quiz')renderQuiz();}
+function renderLibrary(){let w=lookup[selected.toLowerCase()]||words[0],nearby=words.filter(x=>x.g===w.g&&x.w!==w.w).slice(0,9),related=Object.keys(all).filter(k=>k.split(' ').includes(w.w.toLowerCase())).slice(0,7);document.querySelector('#content').innerHTML=`<div class="layout"><section class="panel"><input id="search" placeholder="Поиск: get, wonder, намерение…" value="${esc(search)}"><div class="filters"><button data-group="-1" class="${group===-1?'active':''}">Все</button>${groups.map((g,i)=>`<button data-group="${i}" class="${group===i?'active':''}">${g}</button>`).join('')}</div><div id="bubbles"></div></section><section class="panel"><div class="eyebrow">${groups[w.g]}</div><div class="hero" style="--c:${colors[w.g]}">${esc(w.w)}</div><div class="tag">Семантическое ядро</div><div class="core">${esc(w.core)}</div><div class="tag">Пример в контексте</div><div class="example"><b>${esc(w.ex)}</b><br><span class="muted">${esc(w.ru)}</span></div>${contrasts[w.w.toLowerCase()]?`<div class="tag">Границы и контрасты</div><p>${esc(contrasts[w.w.toLowerCase()])}</p>`:''}${related.length?`<div class="tag">Комбинации</div><div class="related">${related.map(k=>`<button data-combo="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}<div class="tag">Соседние пузыри</div><div class="related">${nearby.map(x=>`<button data-word="${x.w}">${x.w}</button>`).join('')}</div><button class="full ${learned.has(w.w)?'':'primary'}" data-learn="${w.w}">${learned.has(w.w)?'✓ Изучено · отменить':'Отметить как изученный'}</button></section></div>`;renderBubbles();document.querySelector('#search').oninput=e=>{search=e.target.value;renderBubbles()};}
+function renderBubbles(){let s=search.trim().toLowerCase(),list=words.filter(x=>s?[x.w,x.core,x.ex,x.ru].some(v=>v.toLowerCase().includes(s)):group===-1||x.g===group);document.querySelector('#bubbles').innerHTML=`<p class="muted">Найдено: ${list.length} · выбери пузырь</p><div class="bubbles">${list.map(x=>`<button class="bubble ${selected===x.w?'selected':''} ${learned.has(x.w)?'learned':''}" style="--c:${colors[x.g]}" data-word="${x.w}" title="${esc(x.core)}">${x.w}</button>`).join('')||'<p class="muted">Ничего не найдено</p>'}</div>`;}
+function resultHTML(r,k){return r?`<div class="tag">Значение комбинации</div><h3>${esc(r.t)}</h3><div class="tag">Механика смысла</div><p>${esc(r.m)}</p><div class="example"><b>${esc(r.e)}</b></div>`:`<div class="feedback">В библиотеке пока нет значения для <b>${esc(k)}</b>. Это не означает, что выражение неверно.</div>`;}
+function renderBuilder(){let bases=[...new Set(Object.keys(combos).map(k=>k.split(' ')[0]))].sort(),parts=['up','down','in','out','on','off','over','through','back','away','around','across'],k=base+' '+part,b=lookup[base],p=lookup[part];document.querySelector('#content').innerHTML=`<div class="layout"><section class="panel"><div class="eyebrow">COMPOSITION ENGINE</div><h3>Соедини два пузыря</h3><div class="row" style="margin-top:14px"><div><label class="muted" for="base">Глагол</label><select id="base">${bases.map(x=>`<option value="${x}" ${base===x?'selected':''}>${cap(x)}</option>`).join('')}</select></div><div><label class="muted" for="part">Частица</label><select id="part">${parts.map(x=>`<option value="${x}" ${part===x?'selected':''}>${cap(x)}</option>`).join('')}</select></div></div><div class="pair"><div class="orb">${cap(base)}</div><div class="orb particle">${cap(part)}</div><span>→</span><div class="fusion">${esc(k)}</div></div><div class="example"><b>${cap(base)}</b> · ${esc(b?.core||'Базовый элемент')}</div><div class="example"><b>${cap(part)}</b> · ${esc(p?.core||'Модификатор')}</div>${resultHTML(combos[k],k)}<div class="tag">Другие сочетания с ${esc(base)}</div><div class="related">${Object.keys(combos).filter(x=>x.startsWith(base+' ')).map(x=>`<button data-combo="${x}">${x}</button>`).join('')}</div></section><section class="panel"><div class="eyebrow">PHRASE CHECK</div><h3>Проверь свою комбинацию</h3><p class="muted">Введи фразовый глагол или идиому на английском.</p><div class="row" style="margin-top:12px"><input id="typed" placeholder="Например: saving grace" value="${esc(typed)}" style="flex:3"><button data-check="1" class="primary">Проверить</button></div>${checked===null?'':resultHTML(all[checked],checked)}<div class="tag">Идиомы — пузыри более высокого порядка</div><div class="related">${Object.keys(idioms).map(x=>`<button data-idiom="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="muted">Проверка по встроенному словарю. Новые предложения и нестандартные сочетания требуют отдельной языковой проверки.</p></section></div>`;document.querySelector('#base').onchange=e=>{base=e.target.value;renderBuilder()};document.querySelector('#part').onchange=e=>{part=e.target.value;renderBuilder()};const t=document.querySelector('#typed');t.oninput=e=>typed=e.target.value;t.onkeydown=e=>{if(e.key==='Enter'){checked=norm(typed);renderBuilder()}};}
+function renderQuiz(){let q=quiz[qi];document.querySelector('#content').innerHTML=`<section class="quiz panel"><div class="top"><div><div class="eyebrow">SEMANTIC TEST</div><h3>Проверка понимания</h3></div><button data-reset="1">↻ Заново</button></div><div class="row"><button data-mode="context" class="${qmode==='context'?'primary':''}">Контекст</button><button data-mode="core" class="${qmode==='core'?'primary':''}">Смысловое ядро</button></div>${completed?`<div class="hero" style="--c:#91d6aa">${Math.round(score/quiz.length*100)}%</div><h3 style="text-align:center">Правильно: ${score} из ${quiz.length}</h3><button data-reset="1" class="full primary">Новая проверка</button>`:`<div class="progress"><div style="width:${(qi+(choice!==null?1:0))/quiz.length*100}%"></div></div><div class="row"><span class="muted">Задание ${qi+1} / ${quiz.length}</span><span class="muted" style="text-align:right">Верно: ${score} / ${qi+(choice!==null?1:0)}</span></div><div class="question">${esc(q.question)}</div><p class="muted">${esc(q.hint)}</p><div class="answers">${q.options.map(x=>`<button data-answer="${esc(x)}" ${choice!==null?'disabled':''} class="${choice!==null?(x===q.correct?'correct':x===choice?'incorrect':''):''}">${esc(x)}</button>`).join('')}</div>${choice!==null?`<div class="feedback ${choice===q.correct?'good':'bad'}"><b>${choice===q.correct?'✓ Верно':'Правильный ответ: '+esc(q.correct)}</b><p>${esc(q.explain)}</p></div><button data-next="1" class="full primary">${qi===quiz.length-1?'Посмотреть результат':'Следующее задание →'}</button>`:'<p class="muted">Выбери концепт, а не буквальный перевод.</p>'}`}</section>`;}
+root.addEventListener('click',e=>{let el=e.target.closest('button');if(!el)return;let d=el.dataset;if(d.tab){tab=d.tab;render();return}if(d.group!==undefined){group=+d.group;search='';renderLibrary();return}if(d.word){selected=d.word;group=lookup[selected.toLowerCase()].g;renderLibrary();return}if(d.learn){learned.has(d.learn)?learned.delete(d.learn):learned.add(d.learn);render();return}if(d.combo){if(combos[d.combo]){[base,part]=d.combo.split(' ');tab='builder';render()}else{typed=d.combo;checked=d.combo;tab='builder';render()}return}if(d.idiom){typed=d.idiom;checked=d.idiom;renderBuilder();return}if(d.check){checked=norm(typed);renderBuilder();return}if(d.mode){qmode=d.mode;startQuiz();renderQuiz();return}if(d.reset){startQuiz();renderQuiz();return}if(d.answer!==undefined&&choice===null){choice=d.answer;if(choice===quiz[qi].correct)score++;renderQuiz();return}if(d.next){if(qi===quiz.length-1)completed=true;else{qi++;choice=null}renderQuiz()}});startQuiz();render();
+})();</script></body></html>
