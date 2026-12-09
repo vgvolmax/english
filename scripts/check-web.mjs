@@ -10,6 +10,7 @@ assert.match(html, /id="app"/);
 assert.match(html, /src="app\.js"/);
 assert.match(html, /href="style\.css"/);
 new Script(js, {filename: 'web/app.js'});
+new Script(read('web/ontology.js'), {filename: 'web/ontology.js'});
 assert.ok(css.trim().length > 0);
 const manifest = read('android/app/src/main/AndroidManifest.xml');
 assert.ok(!/android\.permission\.INTERNET/.test(manifest), 'offline manifest');

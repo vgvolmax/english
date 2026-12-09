@@ -2278,7 +2278,12 @@ const normalize=s=>String(s??'').toLowerCase().trim().replace(/[’‘]/g,"'").r
 const index=new Map();
 for(const b of Object.values(bubbles))for(const x of b.examples){const key=normalize(x.en);if(!index.has(key))index.set(key,{...x,bubbleId:b.id});}
 function resolve(phrase){return index.get(normalize(phrase))||null;}
-function questions(){return Object.values(bubbles).map(b=>({question:b.counter.hypothesis,hint:'Проверь гипотезу о '+b.id.toUpperCase()+': '+b.counter.example,correct:'Гипотеза неверна',options:['Гипотеза неверна','Гипотеза верна'],explain:b.counter.explanation}));}
+function questions(){return Object.values(bubbles).map(b=>({
+question:'Почему пример «'+b.counter.example+'» уточняет модель '+b.id.toUpperCase()+'?',
+hint:'Проверь гипотезу: '+b.counter.hypothesis,
+correct:b.counter.explanation,
+options:[b.counter.explanation,b.counter.hypothesis,...b.edges.slice(0,2).map(e=>'Речь прежде всего о концепте '+e.to.toUpperCase()+': '+bubbles[e.to].label.toLowerCase()+'.')],
+explain:b.counter.explanation+' Ядро: '+b.core}));}
 function neighbors(id){const b=Object.hasOwn(bubbles,id)?bubbles[id]:null;if(!b)return [];return [...b.edges.map(e=>({...e,direction:'outgoing'})),...Object.values(bubbles).filter(x=>x.id!==id).flatMap(x=>x.edges.filter(e=>e.to===id).map(e=>({...e,to:x.id,direction:'incoming'})))];}
 root.SemanticOntology={version:1,bubbles,edgeTypes,transparency,resolve,questions,neighbors,normalize};
 })(globalThis);

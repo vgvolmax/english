@@ -31,3 +31,8 @@ const html=read('web/index.html');
 assert.ok(html.indexOf('ontology.js')>=0&&html.indexOf('ontology.js')<html.indexOf('app.js'));
 new Script(read('web/app.js'));new Script(read('web/ontology.js'));
 console.log('PASS: 33 passports, typed links, normalized composition, unknown inputs, exercises, JS syntax and script load order.');
+
+for(const q of o.questions()){assert.ok(q.options.includes(q.correct));assert.equal(new Set(q.options).size,q.options.length);assert.ok(q.options.length>=3);}
+assert.ok(o.neighbors('get').some(e=>e.to==='have'&&e.direction==='outgoing'));
+assert.ok(o.neighbors('have').some(e=>e.to==='get'&&e.direction==='incoming'));
+assert.equal(o.neighbors('constructor').length,0);
