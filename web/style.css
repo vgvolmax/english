@@ -14,3 +14,21 @@
 .graph-center small{font-size:.75rem;max-width:110px;text-align:center;line-height:1.2}
 .practice-input{display:block;width:100%;box-sizing:border-box;resize:vertical;padding:10px;border:1px solid #43536e;border-radius:8px;background:#141e2e;color:#e0e8f5;font:inherit}
 .practice-answer{margin:12px 0;padding:12px;border:1px solid #43536e;border-radius:8px}.practice-answer summary{cursor:pointer;color:#a8c5ed}
+
+/* Shared educational visual grammar */
+.visual-card{border:1px solid #43536e;border-radius:14px;padding:12px;background:#101b2c;margin:12px 0}
+.visual-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.visual-toolbar .tag{margin:0}.visual-toolbar button{font-size:.77rem}
+.visual-options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.visual-options button{font-size:.83rem;white-space:normal}
+.visual-stage svg,.visual-frames svg{display:block;width:100%;height:auto;max-height:270px}
+.visual-time{display:flex;gap:8px;align-items:center}.visual-time input{min-width:40px;width:100%;flex:1;accent-color:#e5b675;padding:0}
+.visual-time button{flex:0 0 auto;font-size:.75rem;padding:8px}
+.visual-state{text-align:center;color:#a9b9d1;font-size:.82rem;margin-top:8px;min-height:1.25em}
+.visual-example{text-align:center;padding:12px 4px 2px}.visual-example strong{font-size:1.25rem}.visual-example p{margin:6px 0;font-size:.9rem}
+.visual-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.visual-frames>div{border:1px solid #43536e;border-radius:12px;background:#101b2c;padding:6px;text-align:center}
+.visual-frames small{color:#a9b9d1}
+.research-details summary{cursor:pointer;color:#a9b9d1;font-size:.85rem}
+.visual-simulator{max-width:740px;margin:0 auto}
+@media(max-width:480px){.visual-frames{grid-template-columns:1fr}.visual-frames svg{max-height:150px}.visual-time button{padding:7px 5px}}

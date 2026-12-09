@@ -28,6 +28,7 @@ jobs:
         run: |
           node scripts/check-web.mjs
           node scripts/check-ontology.mjs
+          node scripts/check-visual.mjs
       - name: Set up Android command-line tools
         uses: android-actions/setup-android@v3
         with:
@@ -44,9 +45,9 @@ jobs:
           from zipfile import ZipFile
           apk = Path("android/app/build/outputs/apk/debug/app-debug.apk")
           with ZipFile(apk) as z:
-              for name in ("index.html", "app.js", "style.css", "ontology.js"):
+              for name in ("index.html", "app.js", "style.css", "ontology.js", "visual.js"):
                   assert z.read("assets/" + name) == Path("web", name).read_bytes(), name
-          print("PASS: all four web assets are byte-identical to source.")
+          print("PASS: all five web assets are byte-identical to source.")
           PY
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
